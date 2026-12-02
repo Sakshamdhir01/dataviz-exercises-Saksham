@@ -82,6 +82,24 @@ y_label = 'CO2 Emissions (Mt)' if y_col == 'CO2_Mt' else 'CO2 per Capita'
 # show selections for clarity
 st.caption(f"{len(selected_countries)} countries | {selected_region} | {year_range[0]}–{year_range[1]} | {metric}")
 
+# ── KPI row ──────────────────────────────────────────────
+first_year = filtered['Year'].min()
+last_year = filtered['Year'].max()
+
+total_first = filtered.loc[filtered['Year'] == first_year, 'CO2_Mt'].sum()
+total_last = filtered.loc[filtered['Year'] == last_year, 'CO2_Mt'].sum()
+pct_change = (total_last - total_first) / total_first * 100 if total_first else 0
+
+last_rows = filtered[filtered['Year'] == last_year]
+top = last_rows.loc[last_rows['CO2_Mt'].idxmax()]
+
+k1, k2, k3 = st.columns(3)
+k1.metric(f"Total CO₂ in {last_year}", f"{total_last:,.0f} Mt")
+k2.metric(f"% change {first_year}→{last_year}", f"{pct_change:+.1f}%")
+k3.metric(f"Highest emitter ({last_year})", top['Country'],
+          f"{top['CO2_Mt']:,.0f} Mt", delta_color="off")
+
+st.divider()
 col1, col2 = st.columns(2)
 with col1:
     fig1 = px.line(filtered, x='Year', y=y_col, color='Country',
